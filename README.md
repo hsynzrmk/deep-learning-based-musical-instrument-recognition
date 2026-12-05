@@ -119,8 +119,6 @@ Splitting is performed separately for each class, based on source recordings. Th
 - ResNet-50
 - ResNet-101
 - ResNet-152
-- `plain_cnn`
-- `vgg16` (VGG16 with Batch Normalization)
 
 All models are trained from scratch. Pretrained ImageNet weights are not used for ResNet or VGG16. The input feature map has a single channel and is expanded to three channels using the `Expand3` layer at the beginning of the model. This operation uses a tensor view (`expand`) rather than creating three separate copies in memory.
 
