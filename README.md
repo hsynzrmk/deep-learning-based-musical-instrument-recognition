@@ -1,49 +1,48 @@
-# PyTorch Tabanlı Müzik Enstrümanı Sınıflandırma Projesi
+# PyTorch-Based Musical Instrument Classification
 
-Bu proje, Philharmonia veri kümesindeki ses kayıtlarından çıkarılan MFCC, CQT ve Mel spektrogramı özelliklerini kullanarak müzik enstrümanlarını sınıflandırmak için PyTorch tabanlı deneyler yürütür. ResNet mimarileri, iki adet artık bağlantı içermeyen temel modelle karşılaştırılabilir. Projede ayrıca kayıt düzeyinde veri bölme, istatistiksel karşılaştırma, grafik üretimi ve hesaplama maliyeti ölçümü araçları bulunur.
+This project provides a PyTorch pipeline for classifying musical instruments using MFCC, CQT, and Mel-spectrogram features extracted from audio recordings. It supports multiple ResNet architectures, along with two baseline models without residual connections. The pipeline also includes recording-level data splitting, statistical comparisons, visualization, and computational-cost benchmarking.
 
-> Bu belge, ZIP arşivindeki Python dosyalarının ve `requirements.txt` dosyasının incelenmesiyle hazırlanmıştır. Veri kümesinin kendisi arşivde bulunmamaktadır.
+> This document describes the Python scripts and `requirements.txt` included in the project archive. The audio dataset itself is not included.
 
-## 1. Proje dosyaları
+## 1. Project Structure
 
-| Dosya | Açıklama |
+| File | Description |
 |---|---|
-| `feature_extraction.py` | Ses dosyalarını okur, 1 saniyelik parçalara ayırır ve MFCC, CQT, Mel özelliklerini çıkarır. |
-| `splits.py` | Aynı kaynak kayıttan gelen parçaları aynı veri bölümünde tutan, sınıf bazında tabakalı kayıt düzeyinde bölme işlemini yapar. |
-| `models.py` | ResNet-18/34/50/101/152, `plain_cnn` ve `vgg16` modellerini oluşturur. |
-| `train.py` | Modelleri eğitir, test performansını değerlendirir ve sonuçları JSON/NPZ dosyalarına kaydeder. |
-| `stats_analysis.py` | Tekrarlı deney sonuçları için tanımlayıcı istatistikleri, Friedman testini ve Holm düzeltmeli Wilcoxon testlerini üretir. |
-| `plots.py` | Karmaşıklık matrisi, öğrenme eğrileri, sınıf bazlı metrikler ve performans-maliyet grafikleri oluşturur. |
-| `complexity_benchmark.py` | Model parametrelerini, FLOPs/MACs değerlerini, bellek kullanımını, çıkarım hızını ve özellik çıkarım sürelerini ölçer. |
-| `mel_scale_table.py` | HTK ve Slaney Mel ölçeklerini karşılaştıran CSV, LaTeX tablosu ve grafik üretir. |
-| `count_the.py` | Makale dosyasında “the” kelimesinin kullanım sıklığını ve yoğun olduğu bölümleri raporlar. |
-| `requirements.txt` | Projenin Python bağımlılıklarını listeler. PyTorch kurulumu ayrıca yapılır. |
+| `feature_extraction.py` | Loads audio files, divides them into 1-second segments, and extracts MFCC, CQT, and Mel features. |
+| `splits.py` | Performs class-stratified, recording-level data splitting to keep segments from the same source recording in a single data partition. |
+| `models.py` | Defines ResNet-18/34/50/101/152, `plain_cnn`, and `vgg16` models. |
+| `train.py` | Trains the models, evaluates test performance, and saves the results in JSON and NPZ files. |
+| `stats_analysis.py` | Calculates descriptive statistics and performs the Friedman test and Holm-adjusted Wilcoxon tests across repeated experiments. |
+| `plots.py` | Generates confusion matrices, learning curves, class-wise metrics, and performance-versus-cost plots. |
+| `complexity_benchmark.py` | Measures model parameters, FLOPs/MACs, memory usage, inference speed, and feature-extraction time. |
+| `mel_scale_table.py` | Compares the HTK and Slaney Mel scales and generates CSV, LaTeX table, and plot outputs. |
+| `requirements.txt` | Lists the Python dependencies. PyTorch must be installed separately. |
 
-## 2. Gereksinimler ve kurulum
+## 2. Requirements and Installation
 
-Python ortamında `requirements.txt` içindeki paketler kurulmalıdır:
+Install the packages listed in `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-`requirements.txt`, PyTorch ve Torchvision paketlerini kurmaz. Bunlar kullanılacak işletim sistemi, Python sürümü ve CUDA sürümüne uygun şekilde ayrıca kurulmalıdır. Örneğin dosyada RTX 50 serisi ekran kartları için CUDA 12.8 tekerlek deposunu kullanan bir kurulum komutu önerilmiştir:
+The `requirements.txt` file does not install PyTorch or Torchvision. Install these packages separately according to your operating system, Python version, and CUDA version. For example, the archive includes the following installation command for CUDA 12.8:
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Kurulumdan sonra PyTorch'un CUDA aygıtını görüp görmediği kontrol edilebilir:
+After installation, check whether PyTorch can access CUDA:
 
 ```bash
-python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA kullanılamıyor')"
+python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CUDA unavailable')"
 ```
 
-CUDA kullanılabilir değilse eğitim kodu CPU üzerinde çalışır. Kod, GPU bulunmadığında veya kurulu PyTorch derlemesi GPU'nun hesaplama mimarisini desteklemediğinde uyarı verir.
+If CUDA is unavailable, the training script runs on the CPU. The code also issues a warning if the installed PyTorch build does not support the GPU's compute architecture.
 
-## 3. Veri kümesi klasör yapısı
+## 3. Dataset Directory Structure
 
-`feature_extraction.py`, her enstrüman sınıfı için ayrı bir alt klasör bekler. Desteklenen uzantılar WAV, MP3, OGG, FLAC ve M4A'dır.
+`feature_extraction.py` expects a separate subdirectory for each instrument class. Supported audio extensions are WAV, MP3, OGG, FLAC, and M4A.
 
 ```text
 dataset/
@@ -56,64 +55,64 @@ dataset/
 └── ...
 ```
 
-Sınıf adları alt klasör adlarından alfabetik sırayla oluşturulur. Bu nedenle sınıf etiketlerinin sırası, klasör adlarının alfabetik sırasına bağlıdır.
+Class labels are generated from the subdirectory names in alphabetical order. Therefore, the label indices depend on the alphabetical ordering of the class-directory names.
 
-## 4. Özellik çıkarımı
+## 4. Feature Extraction
 
-Ses kayıtları 22.050 Hz örnekleme hızında, mono olarak yüklenir. Her kayıt örtüşmeyen 1 saniyelik parçalara ayrılır. Bir saniyeden kısa kayıtlar işleme alınmaz. Her parçanın kaynak kayıt kimliği (`groups`) saklanır; bu bilgi daha sonra kayıt düzeyinde veri bölmek ve veri sızıntısını önlemek için kullanılır.
+Audio files are loaded as mono signals at a sampling rate of 22,050 Hz. Each recording is divided into non-overlapping 1-second segments. Recordings shorter than one second are not processed. The source recording identifier (`groups`) is retained for every segment. This information is later used for recording-level data splitting and to prevent data leakage.
 
-Kullanılan temel parametreler:
+The main feature-extraction parameters are:
 
-| Parametre | Değer |
+| Parameter | Value |
 |---|---:|
-| Örnekleme hızı | 22.050 Hz |
-| Parça süresi | 1 saniye |
+| Sampling rate | 22,050 Hz |
+| Segment duration | 1 second |
 | Hop length | 512 |
-| FFT boyutu | 2048 |
-| Mel bant sayısı | 128 |
-| MFCC katsayısı | 32 |
-| CQT bin sayısı | 84 |
+| FFT size | 2048 |
+| Number of Mel bands | 128 |
+| Number of MFCC coefficients | 32 |
+| Number of CQT bins | 84 |
 | CQT bins per octave | 12 |
-| CQT minimum frekansı | C1 |
-| Mel ölçeği | Slaney (`htk=False`) |
+| CQT minimum frequency | C1 |
+| Mel scale | Slaney (`htk=False`) |
 
-Özelliklerin doğal boyutları:
+The resulting feature dimensions are:
 
-| Özellik | Boyut |
+| Feature | Dimensions |
 |---|---:|
 | MFCC | 32 × 44 |
 | CQT | 84 × 44 |
-| Mel spektrogramı | 128 × 44 |
+| Mel spectrogram | 128 × 44 |
 
-Özellikleri çıkarmak için:
+Run feature extraction with:
 
 ```bash
 python feature_extraction.py --data_dir "dataset" --out_dir "features"
 ```
 
-Yalnızca belirli özellikleri çıkarmak için:
+To extract only selected features:
 
 ```bash
 python feature_extraction.py --data_dir "dataset" --out_dir "features" --features mfcc mel
 ```
 
-Çıktı klasöründe her özellik için sıkıştırılmış NPZ dosyası ve veri kümesi istatistiklerini içeren `dataset_stats.json` dosyası oluşturulur. NPZ dosyaları özellik dizisini (`X`), sınıf etiketlerini (`y`), kaynak kayıt kimliklerini (`groups`), parça indekslerini, sınıf adlarını ve kaynak dosya adlarını içerir.
+The output directory contains a compressed NPZ file for each feature type and a `dataset_stats.json` file containing dataset statistics. The NPZ files include the feature array (`X`), class labels (`y`), source recording identifiers (`groups`), segment indices, class names, and source filenames.
 
-## 5. Veri bölme ve veri sızıntısının önlenmesi
+## 5. Data Splitting and Prevention of Data Leakage
 
-Bölme işlemi segment düzeyinde değil, kaynak kayıt düzeyinde gerçekleştirilir. Aynı ses kaydından elde edilen bütün 1 saniyelik parçalar yalnızca eğitim, doğrulama veya test kümelerinden birine atanır. Böylece aynı kaydın parçalarının hem eğitim hem test kümelerinde bulunması engellenir.
+Data splitting is performed at the source-recording level rather than the segment level. All 1-second segments extracted from the same audio recording are assigned exclusively to the training, validation, or test set. This prevents segments from the same recording from appearing in both the training and test sets.
 
-Varsayılan oranlar yaklaşık olarak:
+The default approximate split ratios are:
 
-- Eğitim: %70
-- Doğrulama: %10
-- Test: %20
+- Training: 70%
+- Validation: 10%
+- Test: 20%
 
-Oranlar kaynak dosyalar üzerinden, her sınıf için ayrı ayrı uygulanır. Doğrulama kümesi erken durdurma ve öğrenme oranı azaltma işlemlerinde kullanılır. Test kümesi eğitim sırasında kullanılmaz; son performans değerlendirmesi için ayrılır.
+Splitting is performed separately for each class, based on source recordings. The validation set is used for early stopping and learning-rate scheduling. The test set is not used during training and is reserved for the final performance evaluation.
 
-## 6. Modeller
+## 6. Models
 
-`models.py` aşağıdaki mimarileri destekler:
+`models.py` supports the following architectures:
 
 - ResNet-18
 - ResNet-34
@@ -121,88 +120,88 @@ Oranlar kaynak dosyalar üzerinden, her sınıf için ayrı ayrı uygulanır. Do
 - ResNet-101
 - ResNet-152
 - `plain_cnn`
-- `vgg16` (Batch Normalization içeren VGG16)
+- `vgg16` (VGG16 with Batch Normalization)
 
-Bütün modeller sıfırdan eğitilir. ResNet ve VGG16 için önceden eğitilmiş ImageNet ağırlıkları kullanılmaz. Giriş özellik haritası tek kanallıdır ve modelin başındaki `Expand3` katmanı ile üç kanala genişletilir. Bu işlem bellekte üç ayrı kopya oluşturmak yerine tensör görünümü (`expand`) kullanır.
+All models are trained from scratch. Pretrained ImageNet weights are not used for ResNet or VGG16. The input feature map has a single channel and is expanded to three channels using the `Expand3` layer at the beginning of the model. This operation uses a tensor view (`expand`) rather than creating three separate copies in memory.
 
-## 7. Model eğitimi ve değerlendirme
+## 7. Model Training and Evaluation
 
-Eğitim betiğinin varsayılan ayarları:
+The default training settings are:
 
-| Ayar | Varsayılan |
+| Setting | Default |
 |---|---:|
-| Tekrar sayısı (`runs`) | 20 |
-| En fazla epoch | 100 |
+| Number of runs (`runs`) | 20 |
+| Maximum epochs | 100 |
 | Batch size | 64 |
-| Öğrenme oranı | 0.001 |
+| Learning rate | 0.001 |
 | Optimizer | Adam |
-| Kayıp fonksiyonu | Cross-entropy |
-| ReduceLROnPlateau faktörü | 0.1 |
-| ReduceLROnPlateau sabrı | 5 epoch |
-| Early stopping sabrı | 10 epoch |
-| Test oranı | 0.20 |
-| Doğrulama oranı | 0.10 |
+| Loss function | Cross-entropy |
+| ReduceLROnPlateau factor | 0.1 |
+| ReduceLROnPlateau patience | 5 epochs |
+| Early-stopping patience | 10 epochs |
+| Test ratio | 0.20 |
+| Validation ratio | 0.10 |
 
-Normalizasyon ortalaması yalnızca ilgili deneyin eğitim bölümünden hesaplanır. Her tekrarın tohumu veri bölme işlemini, ağırlıkların başlangıç değerlerini ve mini-batch sırasını belirler. Aynı tohum, farklı model ve özellik karşılaştırmalarında aynı kayıt düzeyindeki bölmeyi sağlar.
+Normalization statistics are calculated using only the training split of the corresponding experiment. The random seed for each run determines the data split, initial model weights, and mini-batch order. The same seed is used across different model and feature configurations to maintain the same recording-level split for comparable experiments.
 
-Üç özellik ve beş ResNet derinliğiyle varsayılan deney:
+To run the default experiment with all three feature types and five ResNet depths:
 
 ```bash
 python train.py --features mfcc cqt mel --depths 18 34 50 101 152 --runs 20
 ```
 
-Daha kısa bir deneme için:
+For a shorter test run:
 
 ```bash
 python train.py --features mel --depths 18 50 --runs 5
 ```
 
-Artık bağlantı içermeyen temel modelleri de eklemek için:
+To include the baseline models without residual connections:
 
 ```bash
 python train.py --features mel --depths 18 50 --baselines plain_cnn vgg16 --runs 5
 ```
 
-Üç özellik haritasını aynı çözünürlüğe getirmek için örnek:
+To resize all feature maps to the same resolution:
 
 ```bash
 python train.py --features mfcc cqt mel --resize 64 44 --out results_64x44.json
 ```
 
-Başlıca çıktı dosyaları:
+Main output files:
 
-- `results.json`: Model ve özellik kombinasyonlarının deney sonuçları.
-- `results_config.json`: Kullanılan parametreler, yazılım sürümleri, cihaz ve deney protokolü.
-- `preds/`: Her kombinasyon ve tohum için gerçek etiketleri, tahminleri ve olasılıkları içeren NPZ dosyaları.
+- `results.json`: Experimental results for each model and feature configuration.
+- `results_config.json`: Configuration parameters, software versions, device information, and experimental protocol.
+- `preds/`: NPZ files containing ground-truth labels, predictions, and probabilities for each configuration and seed.
 
-Sonuçlarda doğruluk (accuracy), macro-F1, weighted-F1 ve one-vs-rest macro-AUC hesaplanır. Ayrıca sınıf bazında precision, recall, F1 ve destek sayısı; eğitim süresi, epoch başına süre, çıkarım gecikmesi ve GPU bellek kullanımı kaydedilir. Tek etiketli çok sınıflı sınıflandırmada micro-F1 doğruluğa eşit olduğundan kodda ayrıca raporlanmaz.
+The reported metrics include accuracy, macro-F1, weighted-F1, and one-vs-rest macro-AUC. Class-wise precision, recall, F1, and support are also recorded, together with training time, time per epoch, inference latency, and GPU memory usage. For single-label multiclass classification, micro-F1 is equal to accuracy and is therefore not reported separately.
 
-## 8. İstatistiksel analiz
+## 8. Statistical Analysis
 
-`stats_analysis.py`, tekrarlar üzerinden ortalama, standart sapma ve %95 t güven aralığını hesaplar. Aynı tohumların eşleştirilmiş deney sonuçları kullanılarak:
+`stats_analysis.py` calculates the mean, standard deviation, and 95% t-confidence interval across repeated runs. Paired experimental results with matching seeds are used for the following tests:
 
-1. Her özellik için modeller arasında Friedman testi,
-2. Her model için özellikler arasında Friedman testi,
-3. İkili karşılaştırmalar için Wilcoxon işaretli sıralar testi,
-4. Çoklu karşılaştırmalar için Holm düzeltmesi
+1. Friedman tests to compare models for each feature type.
+2. Friedman tests to compare feature types for each model.
+3. Wilcoxon signed-rank tests for pairwise comparisons.
+4. Holm correction for multiple comparisons.
 
-uygulanır. Ayrıca eğitim ve doğrulama doğruluğu arasındaki fark raporlanır.
+The script also reports the difference between training and validation accuracy.
 
-Kullanım:
+Example:
 
 ```bash
 python stats_analysis.py --results results.json --metric accuracy --out_dir stats
 ```
 
-Birden fazla sonuç dosyası birlikte analiz edilebilir:
+Multiple result files can be analyzed together:
 
 ```bash
 python stats_analysis.py --results results_mfcc.json results_cqt.json results_mel.json --metric macro_f1 --out_dir stats
 ```
 
-Desteklenen metrikler: `accuracy`, `macro_f1`, `weighted_f1` ve `mean_auc`.
+Supported metrics are `accuracy`, `macro_f1`, `weighted_f1`, and `mean_auc`.
 
-Oluşturulan CSV dosyaları:
+The generated CSV files include:
 
 - `descriptive.csv`
 - `friedman.csv`
@@ -210,88 +209,74 @@ Oluşturulan CSV dosyaları:
 - `train_val_accuracy_gap.csv`
 - `performance_vs_cost.csv`
 
-## 9. Grafikler ve sınıf bazlı sonuçlar
+## 9. Visualizations and Class-Wise Results
 
-`plots.py`, kaydedilmiş test tahminlerini kullanarak karmaşıklık matrisi üretir. Böylece karmaşıklık matrisi, ilgili deneyin kaydedilmiş tahminleriyle oluşturulur. Ayrıca öğrenme eğrileri, sınıf bazında precision/recall/F1 tablosu ve doğruluk-maliyet grafiği oluşturulur.
+`plots.py` generates confusion matrices using the saved test predictions. Therefore, each confusion matrix is based on the predictions saved for the corresponding experiment. The script also generates learning curves, a class-wise precision/recall/F1 table, and an accuracy-versus-cost plot.
+
+Run:
 
 ```bash
 python plots.py --results results.json --feature_dir features --preds_dir preds --out_dir figures
 ```
 
-Belirli bir model-özellik kombinasyonu ve tohum için:
+To specify a model-feature configuration and seed:
 
 ```bash
 python plots.py --results results.json --feature_dir features --preds_dir preds --out_dir figures --key mel_resnet50 --seed 0
 ```
 
-Varsayılan olarak en yüksek ortalama doğruluğa sahip kombinasyon seçilir. Çıktılar `figures/` klasörüne yazılır. `features/dataset_stats.json` mevcutsa sınıf başına kaynak dosya ve segment sayısı grafiği de oluşturulur.
+By default, the configuration with the highest mean accuracy is selected. Outputs are saved in the `figures/` directory. If `features/dataset_stats.json` is available, the script also generates a plot showing the number of source recordings and segments per class.
 
-## 10. Hesaplama maliyeti ve karmaşıklık ölçümü
+## 10. Computational Cost and Complexity Benchmarking
 
-`complexity_benchmark.py` iki tür ölçüm yapar:
+`complexity_benchmark.py` performs two types of measurements.
 
-**Model maliyeti:** Eğitilebilir parametre sayısı, buffer sayısı, ileri geçiş FLOPs/MACs, tek örnek çıkarım gecikmesi, batch-64 throughput ve batch-64 eğitim adımındaki tepe GPU belleği.
+**Model cost:** Number of trainable parameters, number of buffers, forward-pass FLOPs/MACs, single-sample inference latency, batch-64 throughput, and peak GPU memory during a batch-64 training step.
 
-**Özellik çıkarım maliyeti:** MFCC, CQT ve Mel çıkarım süreleri 1, 2, 4, 8, 16 ve 32 saniyelik sinyaller için ölçülür. Süre ile sinyal uzunluğu arasındaki ilişki log-log doğrusal uyumla yaklaşık olarak modellenir.
+**Feature-extraction cost:** MFCC, CQT, and Mel extraction times are measured for signals lasting 1, 2, 4, 8, 16, and 32 seconds. The relationship between signal duration and extraction time is approximated using a log-log linear fit.
 
-Çalıştırma:
+Run the benchmark:
 
 ```bash
 python complexity_benchmark.py --out_dir complexity
 ```
 
-Yalnızca özellik çıkarım maliyetini ölçmek, model ölçümlerini atlamak için:
+To benchmark feature-extraction cost only and skip model measurements:
 
 ```bash
 python complexity_benchmark.py --out_dir complexity --skip_models
 ```
 
-Oluşturulan temel CSV dosyaları:
+Main output CSV files:
 
 - `model_costs.csv`
 - `feature_time_vs_duration.csv`
 - `feature_time_loglog_fit.csv`
 
-GPU bellek ölçümü CUDA gerektirir. FLOPs ölçümü kullanılan PyTorch sürümüne bağlı olarak elde edilemeyebilir; betik bu durumda uyarı verir.
+GPU memory measurements require CUDA. Depending on the installed PyTorch version, FLOPs measurements may not be available; the script issues a warning in that case.
 
-## 11. Mel ölçeği tablosu ve grafiği
+## 11. Mel-Scale Table and Plot
 
-`mel_scale_table.py`, HTK Mel formülü ile Librosa'nın varsayılan Slaney Mel ölçeğini karşılaştırır. Betik çalıştırıldığı geçerli çalışma klasörüne şu dosyaları yazar:
+`mel_scale_table.py` compares the HTK Mel formula with Librosa's default Slaney Mel scale. When executed, the script writes the following files to the current working directory:
 
 - `mel_scale_table.csv`
 - `mel_scale_table.tex`
 - `mel_scale.png`
 
-Çalıştırma:
+Run:
 
 ```bash
 python mel_scale_table.py
 ```
 
-Kodda `MEL_HTK = False` olduğu için MFCC ve Mel çıkarımında Librosa'nın Slaney ölçeği kullanılır. HTK formülü karşılaştırma tablosunda ayrıca gösterilir.
+The code sets `MEL_HTK = False`, so the Slaney scale is used for MFCC and Mel feature extraction. The HTK formula is included separately in the comparison table.
 
-## 12. Makaledeki “the” kelimesini sayma
+## 12. Recommended End-to-End Workflow
 
-`count_the.py`, TXT, DOCX veya PDF makale dosyasında “the” kelimesini sayar. Son “References” başlığından sonraki kaynakça bölümü analiz dışında bırakılır.
-
-```bash
-python count_the.py manuscript.pdf
-```
-
-En yoğun  paragraf sayısını ve cümle eşiğini değiştirmek için:
-
-```bash
-python count_the.py manuscript.docx --top 20 --min_per_sentence 3
-```
-
-PDF ve DOCX okumak için sırasıyla `pypdf` ve `python-docx` paketleri gerekir; bu paketler `requirements.txt` içinde listelenmiştir.
-
-## 13. Önerilen uçtan uca çalışma sırası
-
-Projenin temel deney akışı aşağıdaki sırayla yürütülür:
+The main experimental workflow is:
 
 ```text
-Ses veri kümesi
+Audio dataset
       |
       v
 feature_extraction.py
@@ -324,16 +309,15 @@ complexity_benchmark.py
 complexity/*.csv
 ```
 
-Önce özellikler çıkarılır, ardından eğitim ve test değerlendirmesi yapılır. Eğitim sonuçları elde edildikten sonra istatistiksel analiz ve grafik üretimi çalıştırılır. Hesaplama maliyeti ölçümü ise ayrı bir betik olarak yürütülebilir.
+First, extract the features. Then train and evaluate the models. Once the experimental results are available, run the statistical analysis and generate the visualizations. Computational-cost benchmarking can be performed separately.
 
-## 14. Önemli uygulama notları
+## 13. Implementation Notes
 
-- Veri kümesi ZIP arşivinin içinde değildir; `--data_dir` ile veri kümesinin bulunduğu klasör gösterilmelidir.
-- Özellik çıkarımı ve eğitim aşamalarında kullanılan klasör yollarının aynı çalışma dizinine göre doğru olduğundan emin olunmalıdır.
-- `train.py`, aynı çıktı JSON dosyası mevcutsa tamamlanmış konfigürasyonları atlayarak kaldığı yerden devam eder. Yeni ve bağımsız bir deney için farklı bir `--out` dosya adı ve uygun bir `--preds_dir` kullanılması önerilir.
-- `--runs` değerinin artırılması istatistiksel özetlerin daha fazla tekrar üzerinden hesaplanmasını sağlar; çalışma süresini de artırır.
-- Sınıf başına kaynak kayıt sayısı çok azsa, kayıt düzeyinde bölme nedeniyle bazı sınıflarda doğrulama örneği bulunmayabilir. Veri kümesinin sınıf başına kayıt dağılımı deney öncesinde kontrol edilmelidir.
-- Kodda GPU bellek ölçümü CPU üzerinde `NaN` olarak kaydedilir.
-- `mel_scale_table.py` ve `count_the.py` çıktılarını, komutun çalıştırıldığı dizinde oluşturur.
-- Sonuçların yeniden üretilebilirliği için `results_config.json` dosyasının, sonuç JSON'u ve tahmin dosyalarıyla birlikte saklanması yararlıdır.
-
+- The dataset is not included in the project archive. Specify its location using `--data_dir`.
+- Make sure that the paths used during feature extraction and training point to the correct directories relative to the current working directory.
+- If the output JSON file already exists, `train.py` skips completed configurations and resumes the experiment. For a new, independent experiment, use a different `--out` filename and an appropriate `--preds_dir`.
+- Increasing the value of `--runs` provides statistical summaries based on more repetitions, but also increases the total execution time.
+- If a class has very few source recordings, recording-level splitting may leave that class without validation samples. Check the number of recordings per class before running the experiments.
+- GPU memory usage is saved as `NaN` when the code runs on a CPU.
+- `mel_scale_table.py` writes its output files to the directory from which the command is executed.
+- For reproducibility, keep `results_config.json` together with the result JSON file and prediction files.
