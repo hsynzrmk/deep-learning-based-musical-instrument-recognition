@@ -311,7 +311,7 @@ First, extract the features. Then train and evaluate the models. Once the experi
 
 ## 13. Implementation Notes
 
-- The dataset is not included in the project archive. Specify its location using `--data_dir`.
+- The Philharmonia dataset is not included in the project archive. Specify its location using `--data_dir`.
 - Make sure that the paths used during feature extraction and training point to the correct directories relative to the current working directory.
 - If the output JSON file already exists, `train.py` skips completed configurations and resumes the experiment. For a new, independent experiment, use a different `--out` filename and an appropriate `--preds_dir`.
 - Increasing the value of `--runs` provides statistical summaries based on more repetitions, but also increases the total execution time.
