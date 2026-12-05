@@ -10,7 +10,7 @@ This study provides a pipeline for classifying musical instruments using MFCC, C
 |---|---|
 | `feature_extraction.py` | Loads audio files, divides them into 1-second segments, and extracts MFCC, CQT, and Mel features. |
 | `splits.py` | Performs class-stratified, recording-level data splitting to keep segments from the same source recording in a single data partition. |
-| `models.py` | Defines ResNet-18/34/50/101/152, `plain_cnn`, and `vgg16` models. |
+| `models.py` | Defines ResNet-18/34/50/101/152. |
 | `train.py` | Trains the models, evaluates test performance, and saves the results in JSON and NPZ files. |
 | `stats_analysis.py` | Calculates descriptive statistics and performs the Friedman test and Holm-adjusted Wilcoxon tests across repeated experiments. |
 | `plots.py` | Generates confusion matrices, learning curves, class-wise metrics, and performance-versus-cost plots. |
