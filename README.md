@@ -1,6 +1,6 @@
 # Deep Learning-Based Musical Instrument Recognition: A Comparative Performance Evaluation of ResNet Architectures and Feature Extraction Techniques
 
-This study provides a pipeline for classifying musical instruments using MFCC, CQT, and Mel-spectrogram features extracted from audio recordings. It supports multiple ResNet architectures, along with two baseline models without residual connections. The pipeline also includes recording-level data splitting, statistical comparisons, visualization, and computational-cost benchmarking.
+This study provides a pipeline for classifying musical instruments using MFCC, CQT, and Mel-spectrogram features extracted from audio recordings. It supports multiple ResNet architectures. The pipeline also includes recording-level data splitting, statistical comparisons, visualization, and computational-cost benchmarking.
 
 > This document describes the Python scripts and `requirements.txt` included in the project archive. The audio dataset itself is not included.
 
