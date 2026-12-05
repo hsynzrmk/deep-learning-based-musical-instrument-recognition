@@ -1,0 +1,10 @@
+# install torch separately (RTX 50 series): pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy<2
+librosa>=0.10
+scipy
+scikit-learn
+matplotlib
+tqdm
+audioread
+pypdf
+python-docx
